@@ -1,0 +1,26 @@
+# ---- Secrets: never commit ----
+env.json
+.env
+.env.*
+**/google-services.json
+**/GoogleService-Info.plist
+**/key.properties
+*.jks
+*.keystore
+*service-account*.json
+*firebase-adminsdk*.json
+supabase/.env
+supabase/.temp/
+supabase/functions/**/.env
+
+# ---- Flutter / Dart ----
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# ---- IDE / OS ----
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
