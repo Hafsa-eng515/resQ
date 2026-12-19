@@ -227,10 +227,10 @@ class _QueuePageState extends ConsumerState<QueuePage> {
                                             ],
                                           ),
                                         ]),
-                                        Text(
-                                            '${e.lat.toStringAsFixed(4)}, ${e.lng.toStringAsFixed(4)}',
-                                            style: const TextStyle(
-                                                fontSize: 13, color: C.body)),
+                                        Text(e.place,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: const TextStyle(fontSize: 13, color: C.body)),
                                         Align(
                                           alignment: Alignment.centerLeft,
                                           child: Pill(priorityLabel(e.priority),

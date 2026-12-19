@@ -360,12 +360,10 @@ class _LivePageState extends ConsumerState<LivePage> {
                                             fontSize: 14,
                                             color: C.text)),
                                     const SizedBox(height: 2),
-                                    Text(
-                                        '${incidentCode(e.id)} · ${statusLabel(e.status)} · ${timeAgo(e.createdAt)}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style:
-                                            const TextStyle(fontSize: 12, color: C.muted)),
+                                    Text('${e.place} · ${timeAgo(e.createdAt)}',
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: const TextStyle(fontSize: 12, color: C.muted)),
                                   ],
                                 ),
                               ),

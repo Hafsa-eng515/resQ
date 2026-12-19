@@ -179,11 +179,11 @@ class IncidentPage extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: _InfoTile(
-                    icon: Icons.place_outlined,
-                    title: '${e.lat.toStringAsFixed(5)}, ${e.lng.toStringAsFixed(5)}',
-                    sub: 'GPS location shared'),
-              ),
+  child: _InfoTile(
+      icon: Icons.place_outlined,
+      title: e.place,
+      sub: '${e.lat.toStringAsFixed(5)}, ${e.lng.toStringAsFixed(5)}'),
+),
               const SizedBox(width: 12),
               Expanded(
                 child: _InfoTile(
