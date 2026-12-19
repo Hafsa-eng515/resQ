@@ -3,30 +3,32 @@ import 'package:material_ui/material_ui.dart';
 const kAppName = 'ResQ'; 
 
 class C {
-  static const bg = Color(0xFF0B1220);
-  static const panel = Color(0xFF121A2B);
-  static const panel2 = Color(0xFF0E1626);
-  static const border = Color(0xFF1F2A40);
-  static const border2 = Color(0xFF2E3D5C);
-  static const text = Color(0xFFE6EBF5);
-  static const body = Color(0xFFB7C2D6);
-  static const muted = Color(0xFF93A0B8);
-  static const red = Color(0xFFFF5A4E);
-  static const green = Color(0xFF34D399);
+  static const bg = Color(0xFFF4F6EF);
+  static const panel = Color(0xFFFFFFFF);
+  static const panel2 = Color(0xFFF7F9F3);
+  static const border = Color(0xFFE1E6DA);
+  static const border2 = Color(0xFFC9D2C2);
+  static const text = Color(0xFF14261E);
+  static const body = Color(0xFF3F4F46);
+  static const muted = Color(0xFF66756B);
+  static const primary = Color(0xFF14432F);
+  static const primarySoft = Color(0xFFE3EFE6);
+  static const red = Color(0xFFD64535);
+  static const green = Color(0xFF2E7D55);
 }
 
 Color typeColor(String t) {
   switch (t) {
     case 'fire':
-      return const Color(0xFFFF6B4A);
+      return const Color(0xFFD9480F);
     case 'accident':
-      return const Color(0xFFB79BFF);
+      return const Color(0xFF7C4DDB);
     case 'flood':
-      return const Color(0xFF2DD4BF);
+      return const Color(0xFF0E8F83);
     case 'medical':
-      return const Color(0xFF5BA8FF);
+      return const Color(0xFF1D6FD1);
     default:
-      return Colors.white;
+      return C.muted;
   }
 }
 

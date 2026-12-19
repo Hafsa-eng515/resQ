@@ -1,39 +1,56 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-const kAppName = 'ResQ'; 
+const kAppName = 'ResQ'; // change the app name here, one place only
 
+/// Light theme taken from the Figma design: cream page, white cards,
+/// dark green sidebar and buttons. Red is kept for emergencies only.
 class C {
-  static const bg = Color(0xFF0B1220);
-  static const panel = Color(0xFF121A2B);
-  static const panel2 = Color(0xFF0E1626);
-  static const border = Color(0xFF1F2A40);
-  static const border2 = Color(0xFF2E3D5C);
-  static const text = Color(0xFFE6EBF5);
-  static const body = Color(0xFFB7C2D6);
-  static const muted = Color(0xFF93A0B8);
-  static const red = Color(0xFFFF5A4E);
-  static const redSoft = Color(0xFFFF8B80);
-  static const green = Color(0xFF34D399);
-  static const amber = Color(0xFFFFB020);
-  static const blue = Color(0xFF5BA8FF);
+  // Page and surfaces
+  static const bg = Color(0xFFF4F6EF);
+  static const panel = Color(0xFFFFFFFF);
+  static const panel2 = Color(0xFFF7F9F3);
+  static const border = Color(0xFFE1E6DA);
+  static const border2 = Color(0xFFC9D2C2);
+
+  // Text
+  static const text = Color(0xFF14261E);
+  static const body = Color(0xFF3F4F46);
+  static const muted = Color(0xFF66756B);
+
+  // Brand (dark green)
+  static const primary = Color(0xFF14432F);
+  static const primarySoft = Color(0xFFE3EFE6);
+
+  // Sidebar
+  static const side = Color(0xFF123D2B);
+  static const sideActive = Color(0xFF225E43);
+  static const sideText = Color(0xFFFFFFFF);
+  static const sideMuted = Color(0xFFA9C4B5);
+
+  // Signal colours (dark enough to read as text on light backgrounds)
+  static const red = Color(0xFFD64535); // emergency / urgent buttons
+  static const redSoft = Color(0xFFB93A2E); // critical text
+  static const green = Color(0xFF2E7D55);
+  static const amber = Color(0xFFB86E00);
+  static const blue = Color(0xFF2563A8);
 }
 
-TextStyle heading(double size, {Color color = C.text}) => GoogleFonts.spaceGrotesk(
-    fontSize: size, fontWeight: FontWeight.w700, color: color, letterSpacing: -0.3);
+TextStyle heading(double size, {Color color = C.text}) => GoogleFonts.inter(
+    fontSize: size, fontWeight: FontWeight.w700, color: color, letterSpacing: -0.5);
 
 Color typeColor(String t) {
   switch (t) {
     case 'fire':
-      return const Color(0xFFFF6B4A);
+      return const Color(0xFFD9480F);
     case 'accident':
-      return const Color(0xFFB79BFF);
+      return const Color(0xFF7C4DDB);
     case 'flood':
-      return const Color(0xFF2DD4BF);
+      return const Color(0xFF0E8F83);
     case 'medical':
-      return const Color(0xFF5BA8FF);
+      return const Color(0xFF1D6FD1);
     default:
-      return Colors.white;
+      return C.muted;
   }
 }
 
@@ -89,11 +106,11 @@ Color statusColor(String s) {
     case 'unassigned':
       return C.redSoft;
     case 'assigned':
-      return const Color(0xFFFFC24D);
+      return C.amber;
     case 'accepted':
     case 'on_the_way':
     case 'arrived':
-      return const Color(0xFF8DC1FF);
+      return C.blue;
     default:
       return C.green;
   }
@@ -119,9 +136,9 @@ Color priorityColor(String p) {
     case 'critical':
       return C.redSoft;
     case 'high':
-      return const Color(0xFFFFC24D);
+      return C.amber;
     case 'medium':
-      return const Color(0xFF8DC1FF);
+      return C.blue;
     default:
       return C.green;
   }

@@ -7,10 +7,8 @@ class MapService {
   static const tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   static const userAgent = 'com.yourteam.dispatcher_web';
 
-  // OSM public tiles: development only.
   static TileLayer tileLayer() => TileLayer(
         urlTemplate: tileUrl,
         userAgentPackageName: userAgent,
-        tileBuilder: darkModeTileBuilder,
       );
 }

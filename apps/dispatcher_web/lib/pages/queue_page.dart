@@ -137,7 +137,7 @@ class _QueuePageState extends ConsumerState<QueuePage> {
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10),
-                                    borderSide: const BorderSide(color: C.red),
+                                    borderSide: const BorderSide(color: C.primary),
                                   ),
                                 ),
                               ),

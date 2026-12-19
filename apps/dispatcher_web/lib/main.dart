@@ -19,10 +19,10 @@ class ResqControlApp extends StatelessWidget {
       title: '$kAppName Control',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        brightness: Brightness.dark,
+        brightness: Brightness.light,
         useMaterial3: true,
         scaffoldBackgroundColor: C.bg,
-        colorScheme: const ColorScheme.dark(primary: C.red),
+        colorScheme: const ColorScheme.light(primary: C.primary, surface: C.panel),
       ),
       home: const AppShell(),
     );

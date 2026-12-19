@@ -118,7 +118,7 @@ class Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
+        color: color.withValues(alpha: 0.13),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(text,
@@ -146,6 +146,7 @@ class Panel extends StatelessWidget {
   }
 }
 
+/// Soft tinted square with a coloured icon (Figma style).
 class TypeTile extends StatelessWidget {
   final String type;
   final double size;
@@ -153,19 +154,20 @@ class TypeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = typeColor(type);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: typeColor(type),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(size * 0.3),
       ),
-      child: Icon(typeIcon(type), color: C.bg, size: size * 0.55),
+      child: Icon(typeIcon(type), color: color, size: size * 0.55),
     );
   }
 }
 
-/// Card that lifts and glows on hover. `flat: true` gives a table-row style.
+/// Card that lifts on hover. `flat: true` gives a table-row style.
 class HoverCard extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -179,7 +181,7 @@ class HoverCard extends StatefulWidget {
     required this.child,
     this.onTap,
     this.selected = false,
-    this.accent = C.red,
+    this.accent = C.primary,
     this.flat = false,
     this.padding = const EdgeInsets.all(14),
     this.radius = 14,
@@ -196,9 +198,9 @@ class _HoverCardState extends State<HoverCard> {
   Widget build(BuildContext context) {
     final w = widget;
     final Color bg = w.selected
-        ? const Color(0xFF1A2036)
+        ? C.primarySoft
         : _h
-            ? const Color(0xFF16203A)
+            ? (w.flat ? const Color(0xFFF1F5EC) : C.panel)
             : (w.flat ? Colors.transparent : C.panel);
     return MouseRegion(
       cursor: w.onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
@@ -221,7 +223,7 @@ class _HoverCardState extends State<HoverCard> {
                     color: w.selected ? w.accent : (_h ? C.border2 : C.border),
                     width: w.selected ? 1.5 : 1),
             boxShadow: (_h && !w.flat)
-                ? const [BoxShadow(color: Colors.black45, blurRadius: 18, offset: Offset(0, 8))]
+                ? const [BoxShadow(color: Color(0x2214261E), blurRadius: 18, offset: Offset(0, 8))]
                 : const [],
           ),
           child: w.child,
@@ -257,7 +259,7 @@ class StatCard extends StatelessWidget {
               children: [
                 Text(label, style: const TextStyle(color: C.muted, fontSize: 13)),
                 const SizedBox(height: 6),
-                CountUp(value: value, style: heading(34, color: color)),
+                CountUp(value: value, style: heading(34)),
                 const SizedBox(height: 2),
                 Text(caption, style: const TextStyle(color: C.muted, fontSize: 12)),
               ],
@@ -267,7 +269,7 @@ class StatCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.14),
+              color: color.withValues(alpha: 0.13),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: color, size: 20),

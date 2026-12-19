@@ -30,10 +30,10 @@ class ComingSoonPage extends StatelessWidget {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: C.red.withValues(alpha: 0.14),
+                    color: C.primarySoft,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Icon(icon, color: C.red, size: 28),
+                  child: Icon(icon, color: C.primary, size: 28),
                 ),
                 const SizedBox(height: 16),
                 Text(title, style: heading(24)),

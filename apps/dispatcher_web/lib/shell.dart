@@ -74,7 +74,6 @@ class AppShell extends ConsumerWidget {
   }
 }
 
-// ---------------- Sidebar ----------------
 class _Sidebar extends ConsumerWidget {
   const _Sidebar();
 
@@ -91,10 +90,7 @@ class _Sidebar extends ConsumerWidget {
     return Container(
       width: 244,
       padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
-        color: C.panel2,
-        border: Border(right: BorderSide(color: C.border)),
-      ),
+      color: C.side,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -104,19 +100,18 @@ class _Sidebar extends ConsumerWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: C.red,
+                  color: const Color(0xFFD5EBDC),
                   borderRadius: BorderRadius.circular(11),
-                  boxShadow: [BoxShadow(color: C.red.withValues(alpha: 0.4), blurRadius: 16)],
                 ),
-                child: const Icon(Icons.add, color: C.bg, size: 24),
+                child: const Icon(Icons.add, color: C.primary, size: 24),
               ),
               const SizedBox(width: 10),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(kAppName, style: heading(20)),
+                  Text(kAppName, style: heading(20, color: C.sideText)),
                   const Text('DISPATCH',
-                      style: TextStyle(fontSize: 10, letterSpacing: 1.4, color: C.muted)),
+                      style: TextStyle(fontSize: 10, letterSpacing: 1.4, color: C.sideMuted)),
                 ],
               ),
             ],
@@ -125,7 +120,7 @@ class _Sidebar extends ConsumerWidget {
           const Padding(
             padding: EdgeInsets.only(left: 4, bottom: 10),
             child: Text('WORKSPACE',
-                style: TextStyle(fontSize: 11, letterSpacing: 1.2, color: C.muted)),
+                style: TextStyle(fontSize: 11, letterSpacing: 1.2, color: C.sideMuted)),
           ),
           _NavItem(
               icon: Icons.map_outlined,
@@ -152,22 +147,23 @@ class _Sidebar extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: C.panel,
-              border: Border.all(color: C.border),
+              color: const Color(0x14FFFFFF),
+              border: Border.all(color: const Color(0x1FFFFFFF)),
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  Icon(Icons.circle, size: 8, color: C.green),
+                  Icon(Icons.circle, size: 8, color: Color(0xFF7BE0A4)),
                   SizedBox(width: 8),
                   Text('ON SHIFT',
-                      style: TextStyle(fontSize: 11, letterSpacing: 1, color: C.green)),
+                      style: TextStyle(
+                          fontSize: 11, letterSpacing: 1, color: Color(0xFF7BE0A4))),
                 ]),
                 SizedBox(height: 6),
                 Text('Control room',
-                    style: TextStyle(fontWeight: FontWeight.w600, color: C.text)),
+                    style: TextStyle(fontWeight: FontWeight.w600, color: C.sideText)),
               ],
             ),
           ),
@@ -178,22 +174,20 @@ class _Sidebar extends ConsumerWidget {
                 width: 36,
                 height: 36,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: C.border,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: C.border2),
-                ),
+                decoration: const BoxDecoration(color: C.sideActive, shape: BoxShape.circle),
                 child: const Text('DP',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12, color: C.text)),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600, fontSize: 12, color: C.sideText)),
               ),
               const SizedBox(width: 10),
               const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Dispatcher',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: C.text)),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600, fontSize: 13, color: C.sideText)),
                   Text('Login comes in Phase 5',
-                      style: TextStyle(fontSize: 11, color: C.muted)),
+                      style: TextStyle(fontSize: 11, color: C.sideMuted)),
                 ],
               ),
             ],
@@ -228,7 +222,7 @@ class _NavItemState extends State<_NavItem> {
   @override
   Widget build(BuildContext context) {
     final sel = widget.selected;
-    final fg = sel ? C.red : (_h ? C.text : C.muted);
+    final fg = (sel || _h) ? C.sideText : C.sideMuted;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _h = true),
@@ -240,9 +234,8 @@ class _NavItemState extends State<_NavItem> {
           margin: const EdgeInsets.only(bottom: 6),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
-            color: sel ? C.red.withValues(alpha: 0.14) : (_h ? C.panel : Colors.transparent),
+            color: sel ? C.sideActive : (_h ? const Color(0x1AFFFFFF) : Colors.transparent),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: sel ? C.red.withValues(alpha: 0.5) : Colors.transparent),
           ),
           child: Row(
             children: [
@@ -253,7 +246,7 @@ class _NavItemState extends State<_NavItem> {
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
-                        color: sel ? C.text : fg)),
+                        color: fg)),
               ),
               if (widget.badge > 0)
                 Container(
@@ -264,7 +257,7 @@ class _NavItemState extends State<_NavItem> {
                   ),
                   child: Text('${widget.badge}',
                       style: const TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w700, color: C.bg)),
+                          fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
             ],
           ),
@@ -305,7 +298,7 @@ class _TopBar extends ConsumerWidget {
       height: 64,
       padding: const EdgeInsets.symmetric(horizontal: 28),
       decoration: const BoxDecoration(
-        color: C.panel2,
+        color: C.panel,
         border: Border(bottom: BorderSide(color: C.border)),
       ),
       child: Row(
@@ -329,8 +322,8 @@ class _TopBar extends ConsumerWidget {
               isLabelVisible: attention > 0,
               label: Text('$attention'),
               backgroundColor: C.red,
-              textColor: C.bg,
-              child: const Icon(Icons.notifications_none, color: C.muted),
+              textColor: Colors.white,
+              child: const Icon(Icons.notifications_none, color: C.body),
             ),
           ),
         ],

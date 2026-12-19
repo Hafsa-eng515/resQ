@@ -29,7 +29,7 @@ class IncidentPage extends ConsumerWidget {
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: () => ref.read(pageProvider.notifier).go(AppPage.queue),
-                style: FilledButton.styleFrom(backgroundColor: C.red, foregroundColor: C.bg),
+                style: FilledButton.styleFrom(backgroundColor: C.primary, foregroundColor: Colors.white),
                 child: const Text('Back to queue'),
               ),
             ],

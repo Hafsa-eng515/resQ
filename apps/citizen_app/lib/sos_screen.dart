@@ -106,9 +106,8 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: C.red,
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [BoxShadow(color: C.red.withValues(alpha: 0.4), blurRadius: 14)],
+                  color: C.primary,
+borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.add, color: C.bg, size: 24),
               ),
@@ -162,7 +161,7 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: C.red),
+                borderSide: const BorderSide(color: C.primary),
               ),
             ),
           ),
@@ -177,7 +176,7 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
                 border: Border.all(color: C.red.withValues(alpha: 0.5)),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(_error!, style: const TextStyle(color: Color(0xFFFF8B80), height: 1.4)),
+             child: Text(_error!, style: const TextStyle(color: C.red, height: 1.4)),
             ),
           Center(child: _sosButton()),
           const SizedBox(height: 14),
@@ -223,7 +222,7 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
 
   Widget _sosButton() {
     final enabled = _type != null && !_sending;
-    final color = enabled ? C.red : const Color(0xFF3A4458);
+    final color = enabled ? C.red : const Color(0xFF8E9B93);
     return SizedBox(
       width: 230,
       height: 230,
@@ -271,7 +270,7 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
                           fontSize: 44,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 2,
-                          color: C.bg)),
+                          color: Colors.white)),
             ),
           ),
         ],
@@ -279,7 +278,6 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
     );
   }
 
-  // ---------------- Confirmation (FR-7) ----------------
   Widget _confirmation(_Sent s) {
     final color = typeColor(s.type);
     String two(int n) => n.toString().padLeft(2, '0');
