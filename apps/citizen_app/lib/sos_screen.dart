@@ -69,6 +69,28 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
     }
   }
 
+    Future<void> _logout() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: C.panel,
+        title: const Text('Log out?'),
+        content: const Text('You will need a new verification code to sign in again.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Log out', style: TextStyle(color: C.red)),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await AppAuth.signOut();
+  }
+
   void _reset() {
     setState(() {
       _sent = null;
@@ -114,7 +136,13 @@ borderRadius: BorderRadius.circular(10),
               const SizedBox(width: 10),
               Text(kAppName,
                   style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w700, color: C.text)),
+                                            fontSize: 22, fontWeight: FontWeight.w700, color: C.text)),
+              const Spacer(),
+              IconButton(
+                tooltip: 'Log out',
+                onPressed: _sending ? null : _logout,
+                icon: const Icon(Icons.logout, color: C.muted),
+              ),
             ],
           ),
           const SizedBox(height: 26),

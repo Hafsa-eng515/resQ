@@ -1,12 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
-import 'sos_screen.dart';
+import 'auth_gate.dart';
 import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Dark status bar icons, because the background is now light.
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
@@ -31,7 +30,7 @@ class CitizenApp extends StatelessWidget {
         scaffoldBackgroundColor: C.bg,
         colorScheme: const ColorScheme.light(primary: C.primary, surface: C.panel),
       ),
-      home: const SosScreen(),
+      home: const AuthGate(),
     );
   }
 }
