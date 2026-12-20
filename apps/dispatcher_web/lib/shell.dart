@@ -86,6 +86,8 @@ class _Sidebar extends ConsumerWidget {
           orElse: () => 0,
         );
     void go(AppPage p) => ref.read(pageProvider.notifier).go(p);
+    final profile = ref.watch(profileProvider).value;
+    final email = AppSupabase.client.auth.currentUser?.email ?? '';
 
     return Container(
       width: 244,
@@ -175,20 +177,31 @@ class _Sidebar extends ConsumerWidget {
                 height: 36,
                 alignment: Alignment.center,
                 decoration: const BoxDecoration(color: C.sideActive, shape: BoxShape.circle),
-                child: const Text('DP',
-                    style: TextStyle(
+                child: Text(profile?.initials ?? 'D',
+                    style: const TextStyle(
                         fontWeight: FontWeight.w600, fontSize: 12, color: C.sideText)),
               ),
               const SizedBox(width: 10),
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Dispatcher',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 13, color: C.sideText)),
-                  Text('Login comes in Phase 5',
-                      style: TextStyle(fontSize: 11, color: C.sideMuted)),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(profile?.displayName ?? 'Dispatcher',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w600, fontSize: 13, color: C.sideText)),
+                    Text(email,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11, color: C.sideMuted)),
+                  ],
+                ),
+              ),
+              Tooltip(
+                message: 'Sign out',
+                child: IconButton(
+                  onPressed: () => AppAuth.signOut(),
+                  icon: const Icon(Icons.logout, size: 18, color: C.sideMuted),
+                ),
               ),
             ],
           ),

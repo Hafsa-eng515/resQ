@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared/shared.dart';
-import 'shell.dart';
+import 'auth_gate.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -24,7 +24,7 @@ class ResqControlApp extends StatelessWidget {
         scaffoldBackgroundColor: C.bg,
         colorScheme: const ColorScheme.light(primary: C.primary, surface: C.panel),
       ),
-      home: const AppShell(),
+      home: const AuthGate(),
     );
   }
 }
