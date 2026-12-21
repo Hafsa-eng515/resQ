@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +21,11 @@ class _LivePageState extends ConsumerState<LivePage> {
 
   void _select(Emergency e) {
     ref.read(selectedIdProvider.notifier).select(e.id);
-    _map.move(LatLng(e.lat, e.lng), 15);
+    try {
+      _map.move(LatLng(e.lat, e.lng), 15);
+    } catch (_) {
+      // map not attached yet, ignore
+    }
   }
 
   void _clear() => ref.read(selectedIdProvider.notifier).select(null);
@@ -30,9 +35,50 @@ class _LivePageState extends ConsumerState<LivePage> {
     _map.move(c.center, (c.zoom + d).clamp(3.0, 18.0).toDouble());
   }
 
+  /// Camera that shows all given emergencies, or null if there is nothing to fit
+  /// (0 or 1 emergency, or all of them at almost the same spot).
+  CameraFit? _fitFor(List<Emergency> list) {
+    if (list.length < 2) return null;
+    final b = LatLngBounds.fromPoints([for (final e in list) LatLng(e.lat, e.lng)]);
+    final tiny = (b.north - b.south).abs() < 0.0008 && (b.east - b.west).abs() < 0.0008;
+    if (tiny) return null;
+    return CameraFit.bounds(
+      bounds: b,
+      padding: const EdgeInsets.all(80),
+      maxZoom: 16,
+    );
+  }
+
+  void _fitAll(List<Emergency> list) {
+    if (list.isEmpty) return;
+    final fit = _fitFor(list);
+    try {
+      if (fit != null) {
+        _map.fitCamera(fit);
+      } else {
+        _map.move(LatLng(list.first.lat, list.first.lng), 15);
+      }
+    } catch (_) {
+      // map not attached yet, ignore
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final selectedId = ref.watch(selectedIdProvider);
+
+    // When a brand new emergency arrives, select it and fly the map to it.
+    ref.listen<AsyncValue<List<Emergency>>>(emergenciesProvider, (prev, next) {
+      final before = prev?.value;
+      final now = next.value;
+      if (before == null || now == null) return;
+      final known = before.map((e) => e.id).toSet();
+      final fresh =
+          now.where((e) => !known.contains(e.id) && isActive(e.status)).toList();
+      if (fresh.isEmpty) return;
+      fresh.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      _select(fresh.last);
+    });
 
     return EmergenciesBuilder(builder: (context, all, active) {
       Emergency? selected;
@@ -139,6 +185,31 @@ class _LivePageState extends ConsumerState<LivePage> {
 
   // ---------- Map ----------
   Widget _mapPanel(List<Emergency> active, Emergency? selected, LatLng center) {
+    // Oldest first, newest last, so newer pins are drawn on top of older ones.
+    // The selected pin is always drawn last (on top of everything).
+    final ordered = [...active]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+
+    // Emergencies at (almost) the same spot are spread in a small circle
+    // on screen, so every pin stays visible and clickable.
+    final groups = <String, List<Emergency>>{};
+    for (final e in ordered) {
+      final key = '${e.lat.toStringAsFixed(4)},${e.lng.toStringAsFixed(4)}';
+      groups.putIfAbsent(key, () => []).add(e);
+    }
+    final offsets = <String, Offset>{};
+    for (final g in groups.values) {
+      if (g.length < 2) continue;
+      for (var i = 0; i < g.length; i++) {
+        final a = 2 * math.pi * i / g.length - math.pi / 2;
+        offsets[g[i].id] = Offset(math.cos(a) * 24, math.sin(a) * 24);
+      }
+    }
+
+    if (selected != null) {
+      ordered.removeWhere((e) => e.id == selected.id);
+      ordered.add(selected);
+    }
+
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -153,20 +224,24 @@ class _LivePageState extends ConsumerState<LivePage> {
             options: MapOptions(
               initialCenter: center,
               initialZoom: 12,
+              initialCameraFit: _fitFor(active),
               onTap: (_, _) => _clear(),
             ),
             children: [
               MapService.tileLayer(),
               MarkerLayer(
                 markers: [
-                  for (final e in active)
+                  for (final e in ordered)
                     Marker(
                       point: LatLng(e.lat, e.lng),
-                      width: 64,
-                      height: 64,
-                      child: GestureDetector(
-                        onTap: () => _select(e),
-                        child: _Pin(e: e, selected: e.id == selected?.id),
+                      width: 96,
+                      height: 96,
+                      child: Transform.translate(
+                        offset: offsets[e.id] ?? Offset.zero,
+                        child: GestureDetector(
+                          onTap: () => _select(e),
+                          child: _Pin(e: e, selected: e.id == selected?.id),
+                        ),
                       ),
                     ),
                 ],
@@ -182,6 +257,9 @@ class _LivePageState extends ConsumerState<LivePage> {
                 _zoomBtn(Icons.add, 'Zoom in', () => _zoom(1)),
                 const SizedBox(height: 8),
                 _zoomBtn(Icons.remove, 'Zoom out', () => _zoom(-1)),
+                const SizedBox(height: 8),
+                _zoomBtn(Icons.center_focus_strong_outlined, 'Show all incidents',
+                    () => _fitAll(active)),
               ],
             ),
           ),
@@ -361,9 +439,9 @@ class _LivePageState extends ConsumerState<LivePage> {
                                             color: C.text)),
                                     const SizedBox(height: 2),
                                     Text('${e.place} · ${timeAgo(e.createdAt)}',
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    style: const TextStyle(fontSize: 12, color: C.muted)),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 12, color: C.muted)),
                                   ],
                                 ),
                               ),
