@@ -6,6 +6,7 @@ import 'pages/coming_soon_page.dart';
 import 'pages/incident_page.dart';
 import 'pages/live_page.dart';
 import 'pages/queue_page.dart';
+import 'pages/teams_page.dart';
 import 'providers.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
@@ -22,12 +23,7 @@ class AppShell extends ConsumerWidget {
       case AppPage.incident:
         return const IncidentPage();
       case AppPage.teams:
-        return const ComingSoonPage(
-          icon: Icons.groups_outlined,
-          title: 'Teams & responders',
-          phase: 'Phase 6',
-          note: 'Teams, leaders and members, availability and the assign-team flow.',
-        );
+        return const TeamsPage();
       case AppPage.reports:
         return const ComingSoonPage(
           icon: Icons.bar_chart_rounded,
