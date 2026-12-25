@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared/shared.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/team_dialogs.dart';
 
 Color _teamColor(String type) {
   switch (type) {
@@ -13,7 +14,7 @@ Color _teamColor(String type) {
     case TeamType.police:
       return const Color(0xFF475569);
     default:
-      return typeColor('flood'); // rescue
+      return typeColor('flood'); 
   }
 }
 
@@ -76,12 +77,6 @@ class _TeamsPageState extends ConsumerState<TeamsPage> {
   TeamAvailability? _avail;
   String? _selectedId;
 
-  void _soon(String what) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$what is coming in the next step.')),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final board = ref.watch(teamBoardProvider);
@@ -135,7 +130,7 @@ class _TeamsPageState extends ConsumerState<TeamsPage> {
                   ),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () => _soon('Add responder'),
+                  onPressed: () => showAddResponderDialog(context, initialTeamId: selected?.id),
                   icon: const Icon(Icons.add, size: 18),
                   label: const Text('Add responder'),
                   style: OutlinedButton.styleFrom(
@@ -147,7 +142,10 @@ class _TeamsPageState extends ConsumerState<TeamsPage> {
                 ),
                 const SizedBox(width: 10),
                 ElevatedButton.icon(
-                  onPressed: () => _soon('Add team'),
+                  onPressed: () async {
+                    final id = await showAddTeamDialog(context);
+                    if (id != null && mounted) setState(() => _selectedId = id);
+                  },
                   icon: const Icon(Icons.add, size: 18),
                   label: const Text('Add team'),
                   style: ElevatedButton.styleFrom(
@@ -275,7 +273,7 @@ class _TeamsPageState extends ConsumerState<TeamsPage> {
                 ? Center(
                     child: Text(
                       total == 0
-                          ? 'No teams yet. Run supabase/seed_dev_teams.sql to add test teams.'
+                          ? 'No teams yet. Tap "Add team" to create one.'
                           : 'No teams match your search.',
                       style: const TextStyle(color: C.muted),
                     ),
@@ -519,7 +517,7 @@ class _TeamsPageState extends ConsumerState<TeamsPage> {
             width: double.infinity,
             height: 44,
             child: OutlinedButton.icon(
-              onPressed: () => _soon('Edit team and roster'),
+              onPressed: () => showEditTeamDialog(context, team.id),
               icon: const Icon(Icons.edit_outlined, size: 16),
               label: const Text('Edit team and roster'),
               style: OutlinedButton.styleFrom(

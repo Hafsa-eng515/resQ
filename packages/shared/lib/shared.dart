@@ -7,3 +7,4 @@ export 'supabase_service.dart';
 export 'providers/emergency_providers.dart';
 export 'providers/auth_providers.dart';
 export 'providers/team_providers.dart';
+export 'team_service.dart';
