@@ -77,8 +77,7 @@ class _Sidebar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final page = ref.watch(pageProvider);
     final attention = ref.watch(emergenciesProvider).maybeWhen(
-          data: (all) =>
-              all.where((e) => isActive(e.status) && needsAttention(e.status)).length,
+          data: (all) => all.where((e) => awaitingTeam(e.status)).length,
           orElse: () => 0,
         );
     void go(AppPage p) => ref.read(pageProvider.notifier).go(p);
@@ -387,13 +386,13 @@ class _LiveClock extends StatefulWidget {
 
 class _LiveClockState extends State<_LiveClock> {
   late final Timer _t;
-  DateTime _now = DateTime.now();
+  DateTime _now = ServerClock.now();
 
   @override
   void initState() {
     super.initState();
     _t = Timer.periodic(const Duration(seconds: 20), (_) {
-      if (mounted) setState(() => _now = DateTime.now());
+      if (mounted) setState(() => _now = ServerClock.now());
     });
   }
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared/shared.dart';
 import '../providers.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -25,8 +26,35 @@ class _QueuePageState extends ConsumerState<QueuePage> {
         ],
       );
 
+  /// Team that currently holds this emergency (offer pending or accepted).
+  Widget _teamCell(Emergency e, List<Assignment> asg) {
+    Assignment? a;
+    for (final x in asg) {
+      if (x.emergencyId == e.id && x.isActive) {
+        if (a == null || x.offeredAt.isAfter(a.offeredAt)) a = x;
+      }
+    }
+    if (a == null) {
+      return const Text('—', style: TextStyle(color: C.muted, fontSize: 13));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(a.teamName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: C.text)),
+        Text(a.isOffered ? 'Offer pending' : 'Accepted',
+            style: TextStyle(
+                fontSize: 11, color: a.isOffered ? C.amber : C.green)),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final asg = ref.watch(assignmentsProvider).value ?? const <Assignment>[];
     return EmergenciesBuilder(builder: (context, all, active) {
       final q = _q.trim().toLowerCase();
       final filtered = active.where((e) {
@@ -241,8 +269,7 @@ class _QueuePageState extends ConsumerState<QueuePage> {
                                           child:
                                               Pill(statusLabel(e.status), statusColor(e.status)),
                                         ),
-                                        const Text('—',
-                                            style: TextStyle(color: C.muted, fontSize: 13)),
+                                        _teamCell(e, asg),
                                         Text(timeAgo(e.createdAt),
                                             style: const TextStyle(
                                                 fontSize: 13, color: C.body)),

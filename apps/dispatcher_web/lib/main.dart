@@ -3,10 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared/shared.dart';
 import 'auth_gate.dart';
 import 'theme.dart';
+import 'dart:async';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppSupabase.init();
+  await ServerClock.sync();
+  Timer.periodic(const Duration(minutes: 5), (_) => ServerClock.sync());
   runApp(const ProviderScope(child: ResqControlApp()));
 }
 

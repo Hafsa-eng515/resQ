@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared/shared.dart' show ServerClock;
+const kAppName = 'ResQ'; 
 
-const kAppName = 'ResQ'; // change the app name here, one place only
-
-/// Light theme taken from the Figma design: cream page, white cards,
-/// dark green sidebar and buttons. Red is kept for emergencies only.
 class C {
   // Page and surfaces
   static const bg = Color(0xFFF4F6EF);
@@ -147,7 +145,7 @@ Color priorityColor(String p) {
 String incidentCode(String id) => '#${id.substring(0, 4).toUpperCase()}';
 
 String timeAgo(DateTime t) {
-  final d = DateTime.now().difference(t.toLocal());
+  final d = ServerClock.now().difference(t.toLocal()); 
   if (d.inSeconds < 60) return 'just now';
   if (d.inMinutes < 60) return '${d.inMinutes} min ago';
   if (d.inHours < 24) return '${d.inHours} h ago';
@@ -155,7 +153,7 @@ String timeAgo(DateTime t) {
 }
 
 String waitText(DateTime t) {
-  final m = DateTime.now().difference(t.toLocal()).inMinutes;
+  final m = ServerClock.now().difference(t.toLocal()).inMinutes;
   return m < 1 ? 'Under 1 min' : '$m min';
 }
 
@@ -164,3 +162,5 @@ String clockText(DateTime t) {
   String two(int n) => n.toString().padLeft(2, '0');
   return '${two(l.hour)}:${two(l.minute)}';
 }
+
+bool awaitingTeam(String s) => s == 'new' || s == 'pending' || s == 'unassigned' || s == 'assigned';
