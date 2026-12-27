@@ -154,13 +154,16 @@ String timeAgo(DateTime t) {
 
 String waitText(DateTime t) {
   final m = ServerClock.now().difference(t.toLocal()).inMinutes;
-  return m < 1 ? 'Under 1 min' : '$m min';
+  if (m < 1) return 'Under 1 min';
+  if (m < 60) return '$m min';
+  return '${m ~/ 60} h ${m % 60} min';
 }
 
 String clockText(DateTime t) {
   final l = t.toLocal();
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${two(l.hour)}:${two(l.minute)}';
+  final hour = l.hour % 12 == 0 ? 12 : l.hour % 12;
+  final minute = l.minute.toString().padLeft(2, '0');
+  return '$hour:$minute ${l.hour < 12 ? 'AM' : 'PM'}';
 }
 
 bool awaitingTeam(String s) => s == 'new' || s == 'pending' || s == 'unassigned' || s == 'assigned';

@@ -11,3 +11,5 @@ export 'team_service.dart';
 export 'assignment.dart';
 export 'providers/assignment_providers.dart';
 export 'server_clock.dart';
+export 'duty_service.dart';
+export 'dispatch_service.dart';

@@ -9,6 +9,7 @@ import 'pages/queue_page.dart';
 import 'pages/teams_page.dart';
 import 'providers.dart';
 import 'theme.dart';
+import 'widgets/alerts_bell.dart';
 import 'widgets/common.dart';
 
 class AppShell extends ConsumerWidget {
@@ -297,11 +298,6 @@ class _TopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final attention = ref.watch(emergenciesProvider).maybeWhen(
-          data: (all) =>
-              all.where((e) => isActive(e.status) && needsAttention(e.status)).length,
-          orElse: () => 0,
-        );
     return Container(
       height: 64,
       padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -324,16 +320,7 @@ class _TopBar extends ConsumerWidget {
           const SizedBox(width: 18),
           const _LiveClock(),
           const SizedBox(width: 14),
-          Tooltip(
-            message: 'Incidents needing attention',
-            child: Badge(
-              isLabelVisible: attention > 0,
-              label: Text('$attention'),
-              backgroundColor: C.red,
-              textColor: Colors.white,
-              child: const Icon(Icons.notifications_none, color: C.body),
-            ),
-          ),
+          const AlertsBell(),
         ],
       ),
     );

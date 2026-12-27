@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared/shared.dart';
 import '../providers.dart';
 import '../theme.dart';
+import '../widgets/assign_panel.dart';
 import '../widgets/common.dart';
 import '../widgets/team_dialogs.dart' show teamTypeColor, teamTypeIcon;
 
@@ -62,7 +63,7 @@ class IncidentPage extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('EMERGENCY QUEUE / ${incidentCode(e.id)}',
+                        Text('EMERGENCY QUEUE / ${e.code}',
                             style: const TextStyle(
                                 fontSize: 11, letterSpacing: 1.2, color: C.muted)),
                         const SizedBox(height: 6),
@@ -257,7 +258,9 @@ class IncidentPage extends ConsumerWidget {
         Icons.send_outlined,
         C.blue,
         'Offered to ${a.teamName}',
-        a.isManual ? 'Manual assignment by the dispatcher' : 'Automatic: nearest ready team',
+        a.isManual
+            ? 'Manual assignment by the dispatcher${a.note == null ? '' : ': ${a.note}'}'
+            : 'Automatic: nearest ready team',
       ));
       switch (a.status) {
         case AssignmentStatus.accepted:
@@ -351,7 +354,7 @@ class IncidentPage extends ConsumerWidget {
           color: C.redSoft,
           title: 'No team available',
           text:
-              'No ready ${e.type} team was found. The system retries every 15 seconds. You will be able to assign a team yourself in the next step.');
+              'No ready ${e.type} team was found. The system retries every 15 seconds. You can also assign a team yourself below.');
     } else {
       body = const _FindingCard();
     }
@@ -364,7 +367,7 @@ class IncidentPage extends ConsumerWidget {
         children: [
           Text('Response team', style: heading(18)),
           const SizedBox(height: 4),
-          Text('Handled by the nearest ready ${e.type} team.',
+          Text('Automatic offer first. You can override it at any time.',
               style: const TextStyle(color: C.muted, fontSize: 12)),
           const SizedBox(height: 14),
           body,
@@ -376,15 +379,8 @@ class IncidentPage extends ConsumerWidget {
             for (final a in history) _HistoryRow(a: a),
           ],
           if (isActive(e.status)) ...[
-            const SizedBox(height: 16),
-            const SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: FilledButton(onPressed: null, child: Text('Assign team manually')),
-            ),
-            const SizedBox(height: 6),
-            const Text('Manual assign and reassign arrive in the next step.',
-                style: TextStyle(fontSize: 12, color: C.muted)),
+            const SizedBox(height: 18),
+            AssignPanel(key: ValueKey(e.id), emergency: e, current: current),
           ],
         ],
       ),

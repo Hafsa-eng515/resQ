@@ -8,6 +8,7 @@ class Emergency {
   final double lat;
   final double lng;
   final DateTime createdAt;
+  final int? caseNo;
 
   Emergency({
     required this.id,
@@ -19,9 +20,14 @@ class Emergency {
     required this.lat,
     required this.lng,
     required this.createdAt,
+    this.caseNo,
   });
 
-  /// Human readable place. Falls back to coordinates if no address was saved.
+  
+  String get code =>
+      caseNo == null ? '#${id.substring(0, 4).toUpperCase()}' : 'RQ-$caseNo';
+
+  
   String get place => (address != null && address!.trim().isNotEmpty)
       ? address!
       : '${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)}';
@@ -36,6 +42,7 @@ class Emergency {
         lat: (m['lat'] as num).toDouble(),
         lng: (m['lng'] as num).toDouble(),
         createdAt: DateTime.parse(m['created_at'] as String),
+        caseNo: m['case_no'] as int?,
       );
 
   /// Citizen app uses this when inserting a new SOS
@@ -50,6 +57,6 @@ class Emergency {
         'type': type,
         'description': description,
         'address': address,
-        'location': 'SRID=4326;POINT($lng $lat)', // longitude first, then latitude
+        'location': 'SRID=4326;POINT($lng $lat)', 
       };
 }

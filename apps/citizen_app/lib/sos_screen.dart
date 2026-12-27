@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
-import 'address_service.dart'; // CHANGE 1: new import
+import 'address_service.dart'; 
 import 'location_service.dart';
 import 'theme.dart';
 
@@ -39,7 +39,10 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
       // CHANGE 2: look up the place name (returns null if it fails, SOS still goes)
       final address = await AddressService.lookup(pos.latitude, pos.longitude);
       final text = _desc.text.trim();
-      await AppSupabase.client.from('emergencies').insert(
+      // Insert and read back the case number given by the database.
+      final row = await AppSupabase.client
+          .from('emergencies')
+          .insert(
             Emergency.newInsert(
               type: _type!,
               lat: pos.latitude,
@@ -47,11 +50,14 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
               description: text.isEmpty ? null : text,
               address: address, // CHANGE 3: save the address
             ),
-          );
+          )
+          .select('case_no')
+          .single();
       if (!mounted) return;
       setState(() {
         // CHANGE 4: pass address to the confirmation screen
-        _sent = _Sent(_type!, pos.latitude, pos.longitude, DateTime.now(), address);
+        _sent = _Sent(
+            _type!, pos.latitude, pos.longitude, DateTime.now(), address, row['case_no'] as int);
         _sending = false;
       });
     } on LocationException catch (e) {
@@ -308,7 +314,9 @@ borderRadius: BorderRadius.circular(10),
 
   Widget _confirmation(_Sent s) {
     final color = typeColor(s.type);
-    String two(int n) => n.toString().padLeft(2, '0');
+    final hour = s.time.hour % 12 == 0 ? 12 : s.time.hour % 12;
+    final minute = s.time.minute.toString().padLeft(2, '0');
+    final clock = '$hour:$minute ${s.time.hour < 12 ? 'AM' : 'PM'}';
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -334,6 +342,10 @@ borderRadius: BorderRadius.circular(10),
             const SizedBox(height: 22),
             const Text('Help request sent',
                 style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: C.text)),
+            const SizedBox(height: 6),
+            Text('Case RQ-${s.caseNo}',
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w600, color: C.text)),
             const SizedBox(height: 8),
             const Text('Your location was shared. Stay where you are and stay safe.',
                 textAlign: TextAlign.center,
@@ -357,7 +369,7 @@ borderRadius: BorderRadius.circular(10),
                           style: const TextStyle(
                               fontSize: 16, fontWeight: FontWeight.w600, color: C.text)),
                       const Spacer(),
-                      Text('${two(s.time.hour)}:${two(s.time.minute)}',
+                      Text(clock,
                           style: const TextStyle(color: C.muted)),
                     ],
                   ),
@@ -405,5 +417,6 @@ class _Sent {
   final double lng;
   final DateTime time;
   final String? address;
-  _Sent(this.type, this.lat, this.lng, this.time, this.address);
+  final int caseNo;
+  _Sent(this.type, this.lat, this.lng, this.time, this.address, this.caseNo);
 }

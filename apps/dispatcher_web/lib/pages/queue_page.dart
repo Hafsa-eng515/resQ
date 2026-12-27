@@ -52,6 +52,21 @@ class _QueuePageState extends ConsumerState<QueuePage> {
     );
   }
 
+  BoxDecoration? _highlight(Emergency e) {
+    final fresh = ServerClock.now().difference(e.createdAt.toLocal()).inSeconds < 60;
+    final color = e.status == 'unassigned'
+        ? C.redSoft
+        : fresh
+            ? C.amber
+            : null;
+    if (color == null) return null;
+    return BoxDecoration(
+      color: color.withValues(alpha: 0.07),
+      border: Border.all(color: color.withValues(alpha: 0.6)),
+      borderRadius: BorderRadius.circular(10),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final asg = ref.watch(assignmentsProvider).value ?? const <Assignment>[];
@@ -61,7 +76,7 @@ class _QueuePageState extends ConsumerState<QueuePage> {
         if (_priority != 'all' && e.priority != _priority) return false;
         if (_status != 'all' && e.status != _status) return false;
         if (q.isEmpty) return true;
-        return incidentCode(e.id).toLowerCase().contains(q) ||
+        return e.code.toLowerCase().contains(q) ||
             e.type.contains(q) ||
             (e.description ?? '').toLowerCase().contains(q);
       }).toList();
@@ -231,7 +246,9 @@ class _QueuePageState extends ConsumerState<QueuePage> {
                                   return FadeSlideIn(
                                     key: ValueKey(e.id),
                                     index: i,
-                                    child: HoverCard(
+                                    child: Container(
+                                      foregroundDecoration: _highlight(e),
+                                      child: HoverCard(
                                       flat: true,
                                       radius: 10,
                                       padding: const EdgeInsets.symmetric(
@@ -249,7 +266,7 @@ class _QueuePageState extends ConsumerState<QueuePage> {
                                                       fontWeight: FontWeight.w600,
                                                       fontSize: 14,
                                                       color: C.text)),
-                                              Text(incidentCode(e.id),
+                                              Text(e.code,
                                                   style: const TextStyle(
                                                       fontSize: 12, color: C.muted)),
                                             ],
@@ -277,6 +294,7 @@ class _QueuePageState extends ConsumerState<QueuePage> {
                                           end: const Icon(Icons.chevron_right,
                                               color: C.muted, size: 20)),
                                     ),
+                                    ),
                                   );
                                 },
                               ),
@@ -299,7 +317,6 @@ class _QueuePageState extends ConsumerState<QueuePage> {
           ],
         ),
         ),
-      // CHANGE 3: extra closing for Padding + SingleChildScrollView
       );
     });
   }

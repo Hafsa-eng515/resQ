@@ -16,8 +16,63 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))
         ..forward();
 
+  DutyInfo? _duty;
+  bool _loading = true;
+  bool _saving = false;
+  String? _error;
+  int _request = 0; 
+  late final void Function() _stopWatching;
+
+  String get _uid => widget.profile.id;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    _stopWatching = DutyService.watch(_uid, _load);
+  }
+
+  Future<void> _load() async {
+    final request = ++_request;
+    try {
+      final info = await DutyService.fetch(_uid);
+      if (!mounted || request != _request) return;
+      setState(() {
+        _duty = info;
+        _loading = false;
+        _error = info == null ? 'Your account is not linked to a team. Ask the dispatcher.' : null;
+      });
+    } catch (_) {
+      if (!mounted || request != _request) return;
+      setState(() {
+        _loading = false;
+        _error = 'Could not load your duty status. Check your internet.';
+      });
+    }
+  }
+
+  Future<void> _setDuty(bool onDuty) async {
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    String? failure;
+    try {
+      await DutyService.setOnDuty(_uid, onDuty);
+    } catch (_) {
+      failure = 'Could not change duty status. Try again.';
+    }
+    await _load();
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      _error = failure ?? _error;
+    });
+  }
+
   @override
   void dispose() {
+    _stopWatching();
     _enter.dispose();
     super.dispose();
   }
@@ -30,7 +85,7 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
       builder: (ctx) => AlertDialog(
         backgroundColor: C.panel,
         title: const Text('Sign out?'),
-        content: const Text('You will stop receiving assignments on this device.'),
+        content: const Text('You will be marked off duty and stop receiving assignments.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -43,7 +98,129 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
         ],
       ),
     );
-    if (ok == true) await AppAuth.signOut();
+    if (ok != true) return;
+    // Do not leave a signed-out responder "on duty": the server would still send offers.
+    if (_duty?.isOnDuty ?? false) {
+      try {
+        await DutyService.setOnDuty(_uid, false);
+      } catch (_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Could not go off duty. Check your internet and try again.')));
+        return;
+      }
+    }
+    await AppAuth.signOut();
+  }
+
+  Widget _dutyCard() {
+    final d = _duty;
+    final on = d?.isOnDuty ?? false;
+    final busy = d?.isBusy ?? false;
+    final active = on || busy;
+    final title = _loading
+        ? 'Checking...'
+        : d == null
+            ? 'Unavailable'
+            : busy
+                ? 'On assignment'
+                : on
+                    ? 'On duty'
+                    : 'Off duty';
+    final subtitle = d == null
+        ? 'Duty status not available'
+        : busy
+            ? 'The system frees you when the job ends'
+            : on
+                ? 'Available for dispatch'
+                : 'Unavailable for dispatch';
+    final fg = active ? Colors.white : C.text;
+    final sub = active ? Colors.white70 : C.muted;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOutCubic,
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: active ? C.primary : C.primarySoft,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: active ? C.primary : C.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [...previous, ?current],
+                  ),
+                  child: Column(
+                    key: ValueKey(title),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: fg)),
+                      const SizedBox(height: 2),
+                      Text(subtitle, style: TextStyle(fontSize: 13, color: sub)),
+                    ],
+                  ),
+                ),
+              ),
+              if (_loading || _saving)
+                Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2.5, color: fg),
+                  ),
+                ),
+              Switch(
+                value: active,
+                activeTrackColor: C.green,
+                onChanged: (d == null || busy || _saving) ? null : _setDuty,
+              ),
+            ],
+          ),
+          if (d != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              d.isLeader
+                  ? '${d.teamName}. Offers need you and at least one member on duty.'
+                  : '${d.teamName}. Your team needs its leader on duty too.',
+              style: TextStyle(fontSize: 12, color: sub, height: 1.3),
+            ),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: 10),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: C.panel,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(_error!, style: const TextStyle(fontSize: 12, color: C.red)),
+                  ),
+                  TextButton(
+                    onPressed: _saving ? null : _load,
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   Widget _infoCard({
@@ -179,45 +356,7 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
               Stagger(
                 parent: _enter,
                 begin: 0.22,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: C.primarySoft,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: C.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Off duty',
-                                    style: TextStyle(
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.w700,
-                                        color: C.text)),
-                                SizedBox(height: 2),
-                                Text('Unavailable for dispatch',
-                                    style: TextStyle(fontSize: 13, color: C.muted)),
-                              ],
-                            ),
-                          ),
-                          const Switch(value: false, onChanged: null),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      const Text(
-                        'The duty switch turns on in Phase 6, when your team is linked to your account.',
-                        style: TextStyle(fontSize: 12, color: C.muted, height: 1.3),
-                      ),
-                    ],
-                  ),
-                ),
+                child: _dutyCard(),
               ),
               const SizedBox(height: 14),
               Stagger(
@@ -225,9 +364,9 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
                 begin: 0.3,
                 child: _infoCard(
                   icon: Icons.location_on_outlined,
-                  title: 'Location sharing paused',
-                  subtitle: 'Starts when you go on duty.',
-                  trailing: _chip('PAUSED'),
+                  title: 'Location sharing not active',
+                  subtitle: 'Live location comes in a later update.',
+                  trailing: _chip('OFF'),
                 ),
               ),
               const SizedBox(height: 12),
@@ -237,7 +376,7 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
                 child: _infoCard(
                   icon: Icons.assignment_outlined,
                   title: 'No incoming assignments',
-                  subtitle: "You won't receive new requests while off duty.",
+                  subtitle: 'The offer screen comes in a later update.',
                 ),
               ),
               const SizedBox(height: 12),

@@ -20,6 +20,7 @@ class Assignment {
   final DateTime? expiresAt;
   final DateTime? respondedAt;
   final String? rejectReason;
+  final String? note;
 
   const Assignment({
     required this.id,
@@ -34,6 +35,7 @@ class Assignment {
     this.expiresAt,
     this.respondedAt,
     this.rejectReason,
+    this.note,
   });
 
   bool get isOffered => status == AssignmentStatus.offered;
@@ -56,6 +58,7 @@ class Assignment {
       expiresAt: ts(m['expires_at']),
       respondedAt: ts(m['responded_at']),
       rejectReason: m['reject_reason'] as String?,
+      note: m['note'] as String?,
     );
   }
 }

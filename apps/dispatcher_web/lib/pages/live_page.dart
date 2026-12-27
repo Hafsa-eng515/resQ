@@ -353,7 +353,7 @@ class _LivePageState extends ConsumerState<LivePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${typeLabel(e.type)} · ${incidentCode(e.id)}',
+                    Text('${typeLabel(e.type)} · ${e.code}',
                         style: const TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 15, color: C.text)),
                     const SizedBox(height: 3),
