@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
+import 'offer_section.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -99,7 +100,6 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
       ),
     );
     if (ok != true) return;
-    // Do not leave a signed-out responder "on duty": the server would still send offers.
     if (_duty?.isOnDuty ?? false) {
       try {
         await DutyService.setOnDuty(_uid, false);
@@ -361,22 +361,18 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
               const SizedBox(height: 14),
               Stagger(
                 parent: _enter,
+                begin: 0.26,
+                child: const OfferSection(),
+              ),
+              const SizedBox(height: 14),
+              Stagger(
+                parent: _enter,
                 begin: 0.3,
                 child: _infoCard(
                   icon: Icons.location_on_outlined,
                   title: 'Location sharing not active',
                   subtitle: 'Live location comes in a later update.',
                   trailing: _chip('OFF'),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Stagger(
-                parent: _enter,
-                begin: 0.36,
-                child: _infoCard(
-                  icon: Icons.assignment_outlined,
-                  title: 'No incoming assignments',
-                  subtitle: 'The offer screen comes in a later update.',
                 ),
               ),
               const SizedBox(height: 12),
