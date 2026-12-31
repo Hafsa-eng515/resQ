@@ -14,3 +14,4 @@ export 'server_clock.dart';
 export 'duty_service.dart';
 export 'dispatch_service.dart';
 export 'offer_service.dart';
+export 'routing_service.dart';

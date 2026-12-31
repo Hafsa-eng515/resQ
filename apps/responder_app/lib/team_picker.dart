@@ -18,6 +18,7 @@ class _TeamPickerState extends State<TeamPicker> {
   bool _sending = false;
   String? _error;
   int _request = 0;
+  static const _offline = 'No internet. Trying again...';
   late final Timer _timer;
 
   @override
@@ -46,10 +47,11 @@ class _TeamPickerState extends State<TeamPicker> {
       if (!mounted || request != _request) return;
       setState(() {
         _members = members;
+        if (_error == _offline) _error = null; // internet is back
         _selected.removeWhere((id) => !members.any((m) => m.id == id && m.isFree));
       });
-       } catch (e) {
-      if (mounted && request == _request) setState(() => _error = '$e');
+    } catch (_) {
+      if (mounted && request == _request) setState(() => _error = _offline);
     }
   }
 
@@ -79,7 +81,7 @@ class _TeamPickerState extends State<TeamPicker> {
   @override
   Widget build(BuildContext context) {
     final members = _members;
-        if (members == null) {
+    if (members == null) {
       return Padding(
         padding: const EdgeInsets.only(top: 14),
         child: _error == null

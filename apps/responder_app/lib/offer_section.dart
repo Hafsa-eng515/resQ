@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
+import 'route_map.dart';
 import 'status_actions.dart';
 import 'team_picker.dart';
 import 'theme.dart';
@@ -29,7 +30,6 @@ class _OfferSectionState extends State<OfferSection> {
     ServerClock.sync();
     _load();
     _stopWatching = OfferService.watch(_load);
-    // Redraws the countdown every second and reloads every 15 s as a fallback.
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       if (++_ticks % 15 == 0) _load();
@@ -62,7 +62,6 @@ class _OfferSectionState extends State<OfferSection> {
       }
       setState(() => _jobs = jobs);
     } catch (_) {
-      // Keep what is on screen. The next reload tries again.
     }
   }
 
@@ -223,6 +222,10 @@ class _OfferSectionState extends State<OfferSection> {
               ),
             ),
           ],
+          if (!offered &&
+              job.myStatus != 'assigned' &&
+              (e.status == 'accepted' || e.status == 'on_the_way'))
+            RouteMap(key: ValueKey('route-${a.id}'), lat: e.lat, lng: e.lng),
           if (!offered && (job.myStatus == null || job.myStatus == 'acknowledged'))
             StatusActions(
                 key: ValueKey('status-${a.id}'),

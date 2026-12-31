@@ -11,6 +11,8 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.5.0
+  http: ^1.7.0
+  latlong2: ^0.10.1
   supabase_flutter: ^2.18.5
 
 dev_dependencies:
