@@ -6,6 +6,7 @@ import '../providers.dart';
 import '../theme.dart';
 import '../widgets/assign_panel.dart';
 import '../widgets/common.dart';
+import '../widgets/incident_map.dart';
 import '../widgets/team_dialogs.dart' show teamTypeColor, teamTypeIcon;
 
 class IncidentPage extends ConsumerWidget {
@@ -122,6 +123,12 @@ class IncidentPage extends ConsumerWidget {
                   ],
                 ),
               ),
+            ),
+            const SizedBox(height: 16),
+            IncidentMap(
+              key: ValueKey('map-${e.id}-${current?.teamName}'),
+              emergency: e,
+              teamName: current?.teamName,
             ),
             const SizedBox(height: 16),
             FadeSlideIn(
