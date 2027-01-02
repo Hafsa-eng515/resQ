@@ -1,5 +1,7 @@
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/shared.dart';
+import 'location_card.dart';
 import 'offer_section.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -21,7 +23,7 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
   bool _loading = true;
   bool _saving = false;
   String? _error;
-  int _request = 0; 
+  int _request = 0; // newest reload wins
   late final void Function() _stopWatching;
 
   String get _uid => widget.profile.id;
@@ -100,6 +102,7 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
       ),
     );
     if (ok != true) return;
+    // Do not leave a signed-out responder "on duty": the server would still send offers.
     if (_duty?.isOnDuty ?? false) {
       try {
         await DutyService.setOnDuty(_uid, false);
@@ -223,51 +226,6 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
     );
   }
 
-  Widget _infoCard({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    Widget? trailing,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: C.panel,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: C.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: C.primarySoft,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: C.primary, size: 22),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w700, color: C.text)),
-                const SizedBox(height: 2),
-                Text(subtitle,
-                    style: const TextStyle(fontSize: 12, color: C.muted, height: 1.3)),
-              ],
-            ),
-          ),
-          if (trailing != null) trailing,
-        ],
-      ),
-    );
-  }
-
   Widget _chip(String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
         decoration: BoxDecoration(
@@ -285,7 +243,9 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
     final p = widget.profile;
     final email = AppSupabase.client.auth.currentUser?.email ?? '';
 
-    return Scaffold(
+    // While sharing location, the back button minimizes the app instead of closing it.
+    return WithForegroundTask(
+      child: Scaffold(
       backgroundColor: C.bg,
       body: SafeArea(
         child: SingleChildScrollView(
@@ -368,11 +328,9 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
               Stagger(
                 parent: _enter,
                 begin: 0.3,
-                child: _infoCard(
-                  icon: Icons.location_on_outlined,
-                  title: 'Location sharing not active',
-                  subtitle: 'Live location comes in a later update.',
-                  trailing: _chip('OFF'),
+                child: LocationCard(
+                  uid: _uid,
+                  active: (_duty?.isOnDuty ?? false) || (_duty?.isBusy ?? false),
                 ),
               ),
               const SizedBox(height: 12),
@@ -425,6 +383,6 @@ class _DutyHomeState extends State<DutyHome> with SingleTickerProviderStateMixin
           ),
         ),
       ),
-    );
+    ));
   }
 }

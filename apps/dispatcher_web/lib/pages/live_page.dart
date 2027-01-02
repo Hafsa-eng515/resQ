@@ -8,6 +8,7 @@ import '../providers.dart';
 import '../services/map_service.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/responder_layer.dart';
 
 class LivePage extends ConsumerStatefulWidget {
   const LivePage({super.key});
@@ -24,7 +25,6 @@ class _LivePageState extends ConsumerState<LivePage> {
     try {
       _map.move(LatLng(e.lat, e.lng), 15);
     } catch (_) {
-      // map not attached yet, ignore
     }
   }
 
@@ -59,7 +59,6 @@ class _LivePageState extends ConsumerState<LivePage> {
         _map.move(LatLng(list.first.lat, list.first.lng), 15);
       }
     } catch (_) {
-      // map not attached yet, ignore
     }
   }
 
@@ -67,7 +66,6 @@ class _LivePageState extends ConsumerState<LivePage> {
   Widget build(BuildContext context) {
     final selectedId = ref.watch(selectedIdProvider);
 
-    // When a brand new emergency arrives, select it and fly the map to it.
     ref.listen<AsyncValue<List<Emergency>>>(emergenciesProvider, (prev, next) {
       final before = prev?.value;
       final now = next.value;
@@ -185,12 +183,8 @@ class _LivePageState extends ConsumerState<LivePage> {
 
   // ---------- Map ----------
   Widget _mapPanel(List<Emergency> active, Emergency? selected, LatLng center) {
-    // Oldest first, newest last, so newer pins are drawn on top of older ones.
-    // The selected pin is always drawn last (on top of everything).
     final ordered = [...active]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
-    // Emergencies at (almost) the same spot are spread in a small circle
-    // on screen, so every pin stays visible and clickable.
     final groups = <String, List<Emergency>>{};
     for (final e in ordered) {
       final key = '${e.lat.toStringAsFixed(4)},${e.lng.toStringAsFixed(4)}';
@@ -229,6 +223,7 @@ class _LivePageState extends ConsumerState<LivePage> {
             ),
             children: [
               MapService.tileLayer(),
+              const ResponderLayer(), // under the incidents, so SOS pins stay on top
               MarkerLayer(
                 markers: [
                   for (final e in ordered)
@@ -390,7 +385,7 @@ class _LivePageState extends ConsumerState<LivePage> {
     );
   }
 
-  // ---------- Priority queue ----------
+  //  Priority queue 
   Widget _priorityPanel(List<Emergency> active, String? selectedId) {
     return Panel(
       child: Column(

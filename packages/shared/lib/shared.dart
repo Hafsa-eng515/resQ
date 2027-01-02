@@ -15,3 +15,4 @@ export 'duty_service.dart';
 export 'dispatch_service.dart';
 export 'offer_service.dart';
 export 'routing_service.dart';
+export 'position_service.dart';
